@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Tracker</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+  /* Colors: change these to restyle the whole app */
+  :root {
+    --bg: #08090a;
+    --panel: #121417;
+    --field: #0a0b0d;
+    --line: #2e343b;
+    --text: #f2f0ea;
+    --muted: #a7afb8;
+    --red: #e0413a;
+    --blue: #3f83d8;
+    --yellow: #f2c230;
+    --green: #45a567;
+    --body: #1d2125;
+    --muscle: #4b545e;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  }
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  header, main { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    align-items: center; justify-content: space-between;
+    padding-top: 28px; padding-bottom: 20px;
+  }
+  h1, h2 { font-family: Bahnschrift, "Arial Narrow", "Segoe UI", sans-serif; line-height: 1.1; margin: 0; }
+  h1 { font-size: 38px; }
+  h2 { font-size: 23px; margin-bottom: 16px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding-bottom: 48px; }
+  section { background: var(--panel); border-radius: 10px; padding: 22px; min-width: 0; }
+  .wide { grid-column: 1 / -1; }
+
+  label { display: block; font-size: 14px; color: var(--muted); }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input, select, textarea {
+    width: 100%; margin-top: 4px; padding: 9px 11px;
+    background: var(--field); border: 1px solid var(--line); border-radius: 6px;
+    color-scheme: dark;
+  }
+  button {
+    padding: 9px 14px; cursor: pointer;
+    background: transparent; border: 1px solid var(--line); border-radius: 6px;
+  }
+  button:hover { border-color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .primary { background: var(--yellow); border-color: var(--yellow); color: #17191c; font-weight: 600; }
+  .primary:hover { background: #ffd34d; }
+  .small { padding: 4px 10px; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0; }
+  .check { display: flex; gap: 8px; align-items: center; margin: 14px 0; color: var(--text); }
+  .check input { width: 18px; height: 18px; margin: 0; }
+
+  .set { display: grid; grid-template-columns: 48px 1fr 1fr 42px; gap: 10px; align-items: end; margin-bottom: 10px; }
+  .set b { padding-bottom: 9px; }
+  .set button { padding: 9px 0; }
+
+  .bar { display: flex; align-items: center; height: 70px; margin-top: 16px; }
+  .bar i { display: block; border-radius: 3px; margin-right: 3px; }
+  .bar .sleeve { width: 60px; height: 9px; background: #8c959f; margin: 0; border-radius: 0; }
+  .bar .collar { width: 8px; height: 24px; background: #8c959f; }
+  .bar .end { width: 30px; height: 13px; background: #8c959f; margin: 0; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 13px 0; border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; padding-top: 0; }
+  .record { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
+  .record strong, .entry strong { overflow-wrap: anywhere; }
+  .big { font: 600 25px/1.1 Bahnschrift, "Arial Narrow", sans-serif; white-space: nowrap; }
+  .entry { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+  .badge { background: var(--yellow); color: #17191c; font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 4px; margin-left: 6px; white-space: nowrap; }
+
+  .trainer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .bodies { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
+  .bodies svg { width: 100%; height: auto; display: block; }
+  .skin { fill: var(--body); }
+  .muscle { fill: var(--muscle); stroke: var(--panel); stroke-width: 1.2; cursor: pointer; outline: none; }
+  .muscle.recent { fill: var(--green); }
+  .muscle:hover { fill: #87929e; }
+  .muscle.recent:hover { fill: #63c486; }
+  .muscle.on, .muscle.on:hover { fill: var(--yellow); }
+  .muscle:focus-visible { stroke: var(--text); stroke-width: 2; }
+  .detail { fill: none; stroke: var(--panel); stroke-width: 1.2; pointer-events: none; }
+  .key { justify-content: center; margin-top: 10px; }
+  .key span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; background: var(--c); }
+  #muscleInfo { margin: -8px 0 14px; }
+  #quick { margin: 0 0 14px; }
+  textarea { resize: vertical; min-height: 74px; }
+  #chart svg { width: 100%; height: auto; display: block; margin-top: 12px; }
+  #chart text { fill: var(--muted); font-size: 13px; }
+  #message { min-height: 24px; margin: 12px 0 0; color: var(--yellow); }
+
+  /* Bigger touch targets on phones */
+  @media (pointer: coarse) {
+    button, select, input:not([type=checkbox]) { min-height: 44px; }
+    .check { min-height: 44px; }
+    .check input { width: 22px; height: 22px; }
+    input[type=date] { min-width: 0; -webkit-appearance: none; appearance: none; }
+    .muscle { -webkit-tap-highlight-color: transparent; }
+  }
+  @media (max-width: 760px) {
+    header, main { padding-left: 12px; padding-right: 12px; }
+    section { padding: 18px 16px; }
+    main, .trainer { grid-template-columns: minmax(0, 1fr); }
+    .entry { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Gym Tracker</h1>
+  <div class="row">
+    <label class="row">Units
+      <select id="unit" style="width:auto;margin:0"><option value="lb">lb</option><option value="kg">kg</option></select>
+    </label>
+    <button class="small" id="exportBtn">Download backup</button>
+    <button class="small" id="importBtn">Load backup</button>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </div>
+</header>
+
+<main>
+  <section class="wide trainer">
+    <div>
+      <h2>Tap a muscle</h2>
+      <div class="bodies">
+        <div><svg id="front" viewBox="-98 -2 196 422" role="group" aria-label="Front of body"></svg>Front</div>
+        <div><svg id="back" viewBox="-98 -2 196 422" role="group" aria-label="Back of body"></svg>Back</div>
+      </div>
+      <p class="hint row key">
+        <span style="--c:var(--yellow)">Selected</span>
+        <span style="--c:var(--green)">Trained in the last 7 days</span>
+      </p>
+    </div>
+    <div>
+    <h2 id="formTitle">Log an exercise</h2>
+    <p class="hint" id="muscleInfo"></p>
+    <form id="form">
+      <label style="margin-bottom:14px">Muscle <select id="muscle"></select></label>
+      <div class="row" id="quick"></div>
+      <div class="two">
+        <label>Exercise
+          <input id="exercise" list="exerciseList" required maxlength="60" placeholder="Bench press" autocomplete="off">
+          <datalist id="exerciseList"></datalist>
+        </label>
+        <label>Date <input id="date" type="date" required></label>
+      </div>
+      <div id="sets"></div>
+      <button type="button" class="small" id="addSet">Add set</button>
+      <label class="check"><input type="checkbox" id="manualPr"> This is an old personal record, not a workout</label>
+      <div class="row">
+        <button class="primary" id="saveBtn">Save exercise</button>
+        <button type="button" id="cancelBtn" hidden>Cancel edit</button>
+      </div>
+      <p id="message" role="status"></p>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <p class="hint" id="barText"></p>
+    </form>
+    <label id="notesBox" hidden><span id="notesLabel"></span>
+      <textarea id="notes" maxlength="2000" placeholder="Measurements, form cues, soreness"></textarea>
+    </label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Personal records</h2>
+    <ul id="records"></ul>
+  </section>
+
+  <section>
+    <h2>Progress</h2>
+    <label style="max-width:320px">Exercise <select id="chartExercise"></select></label>
+    <div id="chart"></div>
+  </section>
+
+  <section class="wide">
+    <h2>History</h2>
+    <ul id="history"></ul>
+  </section>
+</main>
+
+<script>
+// ---------- Saved data ----------
+// Each entry: { id, date, exercise, manual, muscle, sets: [{ kg, reps }] }
+// data.notes holds your notes for each muscle.
+// Weights are stored in kg and converted for display, so switching units is safe.
+const KEY = "gym-tracker";
+const LB = 0.45359237;
+const MUSCLES = {
+  chest: ["Chest", "Bench press", "Incline bench press", "Chest fly", "Push-up"],
+  shoulders: ["Shoulders", "Overhead press", "Lateral raise", "Rear delt fly", "Face pull"],
+  biceps: ["Biceps", "Bicep curl", "Hammer curl", "Preacher curl"],
+  triceps: ["Triceps", "Tricep pushdown", "Skull crusher", "Dip"],
+  forearms: ["Forearms", "Wrist curl", "Reverse curl", "Farmer's carry"],
+  neck: ["Neck", "Neck curl", "Neck extension"],
+  traps: ["Traps", "Barbell shrug", "Dumbbell shrug"],
+  upperBack: ["Upper back", "Barbell row", "Seated cable row", "Dumbbell row"],
+  lats: ["Lats", "Pull-up", "Lat pulldown", "Straight-arm pulldown"],
+  lowerBack: ["Lower back", "Deadlift", "Back extension", "Good morning"],
+  abs: ["Abs", "Crunch", "Cable crunch", "Hanging leg raise"],
+  obliques: ["Obliques", "Russian twist", "Side bend", "Cable woodchop"],
+  glutes: ["Glutes", "Hip thrust", "Glute bridge", "Bulgarian split squat"],
+  quads: ["Quads", "Squat", "Leg press", "Leg extension"],
+  innerThighs: ["Inner thighs", "Hip adduction", "Sumo squat"],
+  hamstrings: ["Hamstrings", "Leg curl", "Romanian deadlift"],
+  calves: ["Calves", "Standing calf raise", "Seated calf raise"]
+};
+const COMMON = Object.values(MUSCLES).flatMap(m => m.slice(1));
+
+let data = { unit: "lb", entries: [], notes: {} };
+let editingId = null;
+let muscle = ""; // the muscle selected on the body
+
+const $ = id => document.getElementById(id);
+
+function validEntry(e) {
+  return e && typeof e.exercise === "string" && e.exercise.trim() &&
+    /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Array.isArray(e.sets) && e.sets.length &&
+    e.sets.every(s => s && Number.isFinite(s.kg) && s.kg >= 0 && Number.isInteger(s.reps) && s.reps > 0);
+}
+function cleanData(raw) {
+  if (!raw || !Array.isArray(raw.entries)) throw new Error("not a backup");
+  const notes = {};
+  for (const m in MUSCLES) if (raw.notes && typeof raw.notes[m] === "string") notes[m] = raw.notes[m];
+  return {
+    unit: raw.unit === "kg" ? "kg" : "lb", notes,
+    entries: raw.entries.filter(validEntry).map(e => ({
+      id: String(e.id || newId()), date: e.date, exercise: e.exercise.trim(), manual: !!e.manual,
+      muscle: Object.hasOwn(MUSCLES, e.muscle) ? e.muscle : "",
+      sets: e.sets.map(s => ({ kg: s.kg, reps: s.reps }))
+    }))
+  };
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  catch { return false; }
+}
+
+// ---------- Helpers ----------
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+const nameKey = s => s.trim().toLowerCase();
+const toKg = n => data.unit === "lb" ? n * LB : n;
+const shown = kg => Math.round((data.unit === "lb" ? kg / LB : kg) * 100) / 100;
+const setText = s => s.kg > 0 ? `${shown(s.kg)} ${data.unit} × ${s.reps}` : `${s.reps} reps`;
+const dateText = d => new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+// A set is better if it's heavier, or the same weight for more reps.
+const better = (a, b) => !b || a.kg > b.kg + 0.001 || (Math.abs(a.kg - b.kg) <= 0.001 && a.reps > b.reps);
+const bestSet = sets => sets.reduce((best, s) => better(s, best) ? s : best, null);
+// Epley formula: a rough guess, and less accurate at high reps.
+const oneRepMax = s => s.reps === 1 ? s.kg : s.kg * (1 + s.reps / 30);
+
+// Oldest first. Old records count before workouts on the same day.
+function inOrder() {
+  return data.entries.map((e, i) => [e, i])
+    .sort(([a, i], [b, j]) => a.date.localeCompare(b.date) || b.manual - a.manual || i - j)
+    .map(([e]) => e);
+}
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+// Current record per exercise, plus which entries beat an earlier record.
+function findRecords() {
+  const best = new Map(), prIds = new Set();
+  for (const e of inOrder()) {
+    const k = nameKey(e.exercise), top = bestSet(e.sets), old = best.get(k);
+    if (better(top, old && old.set)) {
+      if (old) prIds.add(e.id);
+      best.set(k, { name: e.exercise, set: top, date: e.date });
+    }
+  }
+  return { best, prIds };
+}
+
+// ---------- Body diagram ----------
+// Each path is the right half of a muscle; the left half is mirrored.
+const HEAD = "M0,0 C11,0 17,8 17,20 C17,29 16,35 13,41 C9,46 5,48 0,48Z";
+const SKIN = "M0,40 L12,40 L13,53 C20,61 34,64 46,67 C62,70 72,80 73,96 C78,110 81,126 80,140 C86,154 90,172 90,190 C95,198 96,212 91,221 C86,227 80,223 79,214 C78,206 77,200 77,194 C70,180 64,166 61,150 C57,138 55,126 53,116 C51,132 45,148 41,160 C39,172 41,182 43,192 C49,214 49,240 45,264 C42,278 41,288 42,298 C47,316 45,340 37,364 C35,378 34,388 35,398 C40,405 44,411 42,416 L18,416 C17,406 18,396 17,386 C13,364 10,342 12,320 C13,306 13,294 11,280 C8,256 5,232 2,213 L0,211Z";
+const FOREARM = "M62,152 C68,155 75,152 79,145 C86,158 89,174 89,189 L79,192 C73,178 66,166 62,152Z";
+const UPPER_ARM = "M55,108 C60,115 67,115 73,106 C78,118 80,130 78,141 C75,150 66,151 62,145 C58,134 56,121 55,108Z";
+const BODY = {
+  front: {
+    neck: "M1,49 L11,46 L12,58 L3,70 L1,70Z",
+    traps: "M14,52 C20,60 33,64 45,68 C32,70 19,70 6,73 L13,60Z",
+    shoulders: "M47,69 C63,71 72,82 72,97 C72,105 69,110 65,113 C59,105 52,97 45,88 C41,80 41,73 47,69Z",
+    chest: "M1,76 C14,70 32,70 41,74 C42,85 48,94 53,103 C52,118 36,127 20,124 C11,122 4,119 1,115Z",
+    biceps: UPPER_ARM, forearms: FOREARM,
+    abs: "M1,121 C6,125 12,127 18,127 C20,145 19,164 14,182 C11,194 5,202 1,206Z",
+    obliques: "M21,128 C34,127 45,122 51,114 C49,132 43,147 39,159 C37,170 38,178 40,185 C32,186 23,191 16,199 C20,174 23,150 21,128Z",
+    innerThighs: "M3,210 C10,205 20,199 30,195 C20,207 14,221 12,237 C11,247 11,255 11,265 C7,247 5,228 3,210Z",
+    quads: "M41,190 C49,214 48,240 43,262 C42,273 39,281 36,285 C29,290 19,288 15,279 C11,262 12,240 17,222 C24,208 32,198 41,190Z",
+    calves: "M15,304 C22,298 34,298 40,303 C44,319 41,342 34,365 L22,373 C16,351 12,327 15,304Z"
+  },
+  back: {
+    traps: "M1,46 L12,46 C13,58 28,64 45,68 C34,78 21,89 14,106 C9,119 4,131 1,140Z",
+    shoulders: "M48,69 C64,72 72,82 72,97 C72,105 69,110 65,113 C57,104 46,95 34,88 C37,79 41,72 48,69Z",
+    upperBack: "M31,90 C42,95 51,103 54,112 C45,118 29,119 14,115 C17,105 23,96 31,90Z",
+    lats: "M13,118 C28,123 43,122 53,116 C51,133 45,147 40,158 C28,161 14,155 4,141 C8,134 11,126 13,118Z",
+    triceps: UPPER_ARM, forearms: FOREARM,
+    lowerBack: "M1,144 C8,155 21,163 39,162 C37,170 39,177 41,183 C27,179 12,182 1,191Z",
+    glutes: "M1,195 C12,186 29,183 42,188 C48,201 48,215 44,225 C31,233 12,233 2,225Z",
+    hamstrings: "M4,232 C14,238 31,237 45,230 C48,246 44,266 39,283 C31,289 20,287 14,281 C10,265 7,248 4,232Z",
+    calves: "M14,296 C21,290 34,290 40,296 C45,315 42,336 35,350 C28,355 20,353 16,346 C11,328 11,310 14,296Z"
+  }
+};
+// Lines drawn on top of the muscles, on both sides.
+const DETAILS = {
+  front: ["M0,145 H18", "M0,163 H18", "M0,180 H14", "M25,287 C28,265 31,240 33,212", "M48,122 L38,129", "M46,133 L35,140", "M42,144 L32,151"],
+  back: ["M23,286 C25,267 26,251 25,235", "M28,353 C30,331 29,312 28,292", "M68,113 C67,124 68,134 71,143"]
+};
+function svg(tag, attrs, text) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const a in attrs) n.setAttribute(a, attrs[a]);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function halves(d, cls) {
+  const g = svg("g", { class: cls });
+  g.append(svg("path", { d }), svg("path", { d, transform: "scale(-1,1)" }));
+  return g;
+}
+function buildBody() {
+  for (const side in BODY) {
+    const root = $(side);
+    root.append(halves(HEAD, "skin"), halves(SKIN, "skin"));
+    for (const m in BODY[side]) {
+      const g = halves(BODY[side][m], "muscle");
+      for (const [a, v] of [["data-m", m], ["role", "button"], ["tabindex", 0], ["aria-label", MUSCLES[m][0]]]) g.setAttribute(a, v);
+      g.append(svg("title", {}, MUSCLES[m][0]));
+      g.onclick = () => pickMuscle(m);
+      g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickMuscle(m); } };
+      root.append(g);
+    }
+    for (const d of DETAILS[side]) root.append(halves(d, "detail"));
+  }
+  $("muscle").append(new Option("Not set", ""), ...Object.keys(MUSCLES).map(m => new Option(MUSCLES[m][0], m)));
+}
+function guessMuscle(name) {
+  const k = nameKey(name);
+  const past = data.entries.findLast(e => e.muscle && nameKey(e.exercise) === k);
+  return past ? past.muscle : Object.keys(MUSCLES).find(m => MUSCLES[m].slice(1).some(x => nameKey(x) === k)) || "";
+}
+const muscleOf = e => e.muscle || guessMuscle(e.exercise);
+
+function pickMuscle(m) {
+  // A half-typed exercise from another muscle is cleared so it isn't logged under the wrong one.
+  if (!editingId && m !== muscle && $("exercise").value && guessMuscle($("exercise").value) !== m) $("exercise").value = "";
+  muscle = m;
+  $("message").textContent = "";
+  showMuscle();
+  if (m && matchMedia("(max-width: 760px)").matches) $("formTitle").scrollIntoView({ block: "start" });
+}
+function showMuscle() {
+  const name = muscle && MUSCLES[muscle][0];
+  const cutoff = new Date(); cutoff.setHours(0, 0, 0, 0); cutoff.setDate(cutoff.getDate() - 6);
+  const recent = new Set(data.entries.filter(e => !e.manual && e.date <= today() && new Date(e.date + "T12:00") >= cutoff).map(muscleOf));
+  document.querySelectorAll(".muscle").forEach(g => {
+    g.classList.toggle("on", g.dataset.m === muscle);
+    g.classList.toggle("recent", recent.has(g.dataset.m));
+    g.setAttribute("aria-pressed", g.dataset.m === muscle);
+  });
+  $("muscle").value = muscle;
+  $("formTitle").textContent = editingId ? "Edit entry" : name || "Log an exercise";
+
+  const mine = muscle ? inOrder().filter(e => muscleOf(e) === muscle) : [];
+  const last = mine.findLast(e => !e.manual);
+  $("muscleInfo").textContent = !muscle ? "Tap a muscle on the body, or just type an exercise."
+    : last ? `Last trained ${dateText(last.date)}: ${last.exercise}, ${setText(bestSet(last.sets))}` : "No workouts logged for this muscle yet.";
+
+  const names = muscle ? [...new Map([...MUSCLES[muscle].slice(1), ...mine.map(e => e.exercise)].map(n => [nameKey(n), n])).values()] : [];
+  $("quick").hidden = !names.length;
+  $("quick").style.display = names.length ? "" : "none";
+  $("quick").replaceChildren(...names.map(n => {
+    const b = el("button", n, "small");
+    b.type = "button";
+    b.onclick = () => { $("exercise").value = n; $("sets").querySelector(".weight").focus(); };
+    return b;
+  }));
+  $("notesBox").hidden = !muscle;
+  $("notesLabel").textContent = `${name} notes (saved as you type)`;
+  $("notes").value = data.notes[muscle] || "";
+}
+$("muscle").onchange = () => pickMuscle($("muscle").value);
+$("exercise").onchange = () => {
+  const guess = guessMuscle($("exercise").value);
+  if (!muscle && guess) { muscle = guess; showMuscle(); }
+};
+$("notes").oninput = () => {
+  data.notes[muscle] = $("notes").value;
+  if (!save()) $("message").textContent = "Your browser blocked saving that note.";
+};
+
+// ---------- Form ----------
+function addSet(weight = "", reps = "") {
+  const row = el("div", undefined, "set");
+  row.append(el("b"));
+  for (const [cls, value] of [["weight", weight], ["reps", reps]]) {
+    const label = el("label"), input = el("input", undefined, cls);
+    label.append(el("span"), input);
+    Object.assign(input, { type: "number", min: cls === "reps" ? 1 : 0, max: cls === "reps" ? 1000 : 5000, step: cls === "reps" ? 1 : "any", value, required: cls === "reps" });
+    input.inputMode = cls === "reps" ? "numeric" : "decimal"; // number keypad on phones
+    if (cls === "weight") input.placeholder = "0";
+    row.append(label);
+  }
+  const remove = el("button", "×");
+  remove.type = "button";
+  remove.onclick = () => { row.remove(); labelSets(); };
+  row.append(remove);
+  $("sets").append(row);
+  labelSets();
+}
+function labelSets() {
+  const rows = [...$("sets").children];
+  rows.forEach((row, i) => {
+    row.querySelector("b").textContent = `Set ${i + 1}`;
+    const spans = row.querySelectorAll("span");
+    spans[0].textContent = `Weight (${data.unit})`;
+    spans[1].textContent = "Reps";
+    const remove = row.querySelector("button");
+    remove.setAttribute("aria-label", `Remove set ${i + 1}`);
+    remove.disabled = rows.length === 1;
+  });
+  drawBar();
+}
+function readSets() {
+  return [...$("sets").children].map(row => ({
+    kg: toKg(Number(row.querySelector(".weight").value) || 0),
+    reps: Number(row.querySelector(".reps").value)
+  }));
+}
+function resetForm() {
+  editingId = null;
+  $("form").reset();
+  $("date").value = today();
+  $("sets").replaceChildren();
+  addSet();
+  $("saveBtn").textContent = "Save exercise";
+  $("cancelBtn").hidden = true;
+  showMuscle();
+}
+function startEdit(entry) {
+  editingId = entry.id;
+  $("exercise").value = entry.exercise;
+  $("date").value = entry.date;
+  $("manualPr").checked = entry.manual;
+  $("sets").replaceChildren();
+  entry.sets.forEach(s => addSet(s.kg ? shown(s.kg) : "", s.reps));
+  muscle = muscleOf(entry);
+  showMuscle();
+  $("saveBtn").textContent = "Save changes";
+  $("cancelBtn").hidden = false;
+  $("message").textContent = "";
+  $("form").scrollIntoView({ block: "center" });
+  $("exercise").focus({ preventScroll: true });
+}
+
+$("form").onsubmit = event => {
+  event.preventDefault();
+  const typed = $("exercise").value.trim();
+  if (!typed) { $("message").textContent = "Enter an exercise name."; return; }
+  const known = data.entries.find(e => e.id !== editingId && nameKey(e.exercise) === nameKey(typed));
+  const entry = {
+    id: editingId || newId(), date: $("date").value,
+    exercise: known ? known.exercise : typed, manual: $("manualPr").checked, muscle, sets: readSets()
+  };
+  if (editingId) data.entries = data.entries.map(e => e.id === editingId ? entry : e);
+  else data.entries.push(entry);
+
+  const saved = save();
+  const isPr = findRecords().prIds.has(entry.id);
+  resetForm();
+  render(entry.exercise);
+  $("message").textContent = !saved
+    ? "Your browser blocked saving. Download a backup before you close this page."
+    : isPr && !entry.manual ? `New personal record: ${entry.exercise}, ${setText(bestSet(entry.sets))}.`
+    : `${entry.exercise} saved.`;
+};
+$("addSet").onclick = () => {
+  const last = $("sets").lastElementChild;
+  addSet(last.querySelector(".weight").value, last.querySelector(".reps").value);
+  $("sets").lastElementChild.querySelector(".weight").focus();
+};
+$("cancelBtn").onclick = resetForm;
+$("sets").oninput = drawBar;
+
+// ---------- Plate picture ----------
+function drawBar() {
+  const lb = data.unit === "lb", barWeight = lb ? 45 : 20;
+  const plates = lb
+    ? [[45, "blue", 66], [35, "yellow", 56], [25, "green", 46], [10, "text", 34], [5, "red", 26], [2.5, "muted", 20]]
+    : [[25, "red", 66], [20, "blue", 66], [15, "yellow", 56], [10, "green", 46], [5, "text", 34], [2.5, "red", 26], [1.25, "muted", 20]];
+  const heaviest = Math.max(0, ...[...document.querySelectorAll(".weight")].map(i => Number(i.value) || 0));
+  $("bar").replaceChildren();
+  $("bar").hidden = heaviest < barWeight || heaviest > barWeight * 25;
+  $("bar").style.display = $("bar").hidden ? "none" : "";
+  if ($("bar").hidden) { $("barText").textContent = ""; return; }
+
+  let side = (heaviest - barWeight) / 2;
+  const used = [];
+  $("bar").append(el("i", undefined, "sleeve"), el("i", undefined, "collar"));
+  for (const [weight, color, height] of plates) {
+    while (side >= weight - 0.001) {
+      side -= weight;
+      used.push(weight);
+      const plate = el("i");
+      plate.style.cssText = `width:${weight >= 10 ? 12 : 8}px;height:${height}px;background:var(--${color})`;
+      $("bar").append(plate);
+    }
+  }
+  $("bar").append(el("i", undefined, "end"));
+  $("barText").textContent = `On a ${barWeight} ${data.unit} barbell, each side: ${used.join(" + ") || "no plates"}` +
+    (side > 0.01 ? ` (${Math.round(side * 100) / 100} ${data.unit} short per side)` : "");
+}
+
+// ---------- Page sections ----------
+function render(chartName) {
+  $("unit").value = data.unit;
+  showMuscle();
+  const { best, prIds } = findRecords();
+  const records = [...best.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+  $("exerciseList").replaceChildren(...[...new Map([...COMMON, ...records.map(r => r.name)].map(n => [nameKey(n), n])).values()].map(n => {
+    const option = el("option"); option.value = n; return option;
+  }));
+
+  $("records").replaceChildren(...records.map(r => {
+    const li = el("li", undefined, "record"), info = el("div");
+    info.append(el("strong", r.name), el("p", dateText(r.date) + (r.set.kg > 0 && r.set.reps > 1
+      ? `. Estimated 1-rep max: ${Math.round(shown(oneRepMax(r.set)))} ${data.unit}` : ""), "hint"));
+    li.append(info, el("span", setText(r.set), "big"));
+    return li;
+  }));
+  if (!records.length) $("records").append(el("li", "Your best set for each exercise shows up here. Log one, or add an old record with the checkbox.", "hint"));
+
+  const list = inOrder().reverse();
+  $("history").replaceChildren(...list.map(e => {
+    const li = el("li", undefined, "entry"), info = el("div"), buttons = el("div", undefined, "row");
+    const title = el("div");
+    title.append(el("strong", e.exercise));
+    if (e.manual) title.append(" (old record)");
+    else if (prIds.has(e.id)) title.append(el("span", "New PR", "badge"));
+    info.append(title, el("div", e.sets.map(setText).join(", ")), el("p", dateText(e.date) + (muscleOf(e) ? `, ${MUSCLES[muscleOf(e)][0]}` : ""), "hint"));
+    const edit = el("button", "Edit", "small"), del = el("button", "Delete", "small");
+    edit.onclick = () => startEdit(e);
+    del.onclick = () => {
+      if (!confirm(`Delete ${e.exercise} from ${dateText(e.date)}?`)) return;
+      data.entries = data.entries.filter(x => x.id !== e.id);
+      if (editingId === e.id) resetForm();
+      $("message").textContent = save() ? "" : "Your browser blocked saving that change.";
+      render();
+    };
+    buttons.append(edit, del);
+    li.append(info, buttons);
+    return li;
+  }));
+  if (!list.length) $("history").append(el("li", "No workouts yet.", "hint"));
+
+  const wanted = nameKey(chartName || $("chartExercise").value || (list[0] ? list[0].exercise : ""));
+  $("chartExercise").replaceChildren(...records.map(r => {
+    const option = el("option", r.name); option.value = nameKey(r.name); option.selected = option.value === wanted; return option;
+  }));
+  $("chartExercise").disabled = !records.length;
+  drawChart();
+}
+
+function drawChart() {
+  const box = $("chart"), key = $("chartExercise").value;
+  box.replaceChildren();
+  const byDay = new Map();
+  for (const e of inOrder().filter(e => nameKey(e.exercise) === key)) {
+    const top = bestSet(e.sets);
+    if (better(top, byDay.get(e.date))) byDay.set(e.date, top);
+  }
+  const days = [...byDay];
+  if (days.length < 2) {
+    box.append(el("p", "Log the same exercise on two different days to see your progress.", "hint"));
+    box.firstChild.style.marginTop = "14px";
+    return;
+  }
+  const useReps = days.every(([, s]) => s.kg === 0);
+  const points = days.map(([date, s]) => ({ t: new Date(date + "T12:00").getTime(), v: useReps ? s.reps : shown(s.kg), date, s }));
+  let low = Math.min(...points.map(p => p.v)), high = Math.max(...points.map(p => p.v));
+  const pad = (high - low) * 0.15 || Math.max(1, high * 0.1);
+  low = Math.max(0, low - pad); high += pad;
+  const W = Math.max(280, box.clientWidth), H = 260, L = 60, R = 24, T = 16, B = 34, t0 = points[0].t, t1 = points.at(-1).t;
+  const x = t => L + (t - t0) / (t1 - t0) * (W - L - R), y = v => T + (high - v) / (high - low) * (H - T - B);
+
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Best set over time, from ${setText(points[0].s)} to ${setText(points.at(-1).s)}` });
+  for (let i = 0; i < 4; i++) {
+    const v = low + (high - low) * i / 3;
+    root.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)" }),
+      svg("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end" }, Math.round(v * 10) / 10));
+  }
+  root.append(svg("polyline", { points: points.map(p => `${x(p.t)},${y(p.v)}`).join(" "), fill: "none", stroke: "var(--yellow)", "stroke-width": 3, "stroke-linejoin": "round" }));
+  for (const p of points) {
+    const dot = svg("circle", { cx: x(p.t), cy: y(p.v), r: 6, fill: "var(--yellow)", stroke: "var(--panel)", "stroke-width": 2 });
+    dot.append(svg("title", {}, `${dateText(p.date)}: ${setText(p.s)}`));
+    root.append(dot);
+  }
+  root.append(svg("text", { x: L, y: H - 8 }, dateText(points[0].date)),
+    svg("text", { x: W - R, y: H - 8, "text-anchor": "end" }, dateText(points.at(-1).date)));
+  box.append(root, el("p", useReps ? "Most reps in a set each day." : `Heaviest set each day, in ${data.unit}.`, "hint"));
+}
+$("chartExercise").onchange = drawChart;
+addEventListener("resize", drawChart);
+
+// ---------- Units and backups ----------
+$("unit").onchange = () => {
+  const typed = [...document.querySelectorAll(".weight")].map(i => i.value === "" ? null : toKg(Number(i.value)));
+  data.unit = $("unit").value;
+  document.querySelectorAll(".weight").forEach((input, i) => { if (typed[i] !== null) input.value = shown(typed[i]); });
+  save(); labelSets(); render();
+};
+$("exportBtn").onclick = async () => {
+  const file = new File([JSON.stringify(data, null, 2)], `gym-backup-${today()}.json`, { type: "application/json" });
+  if (window.webkit?.messageHandlers?.backup) { // the iPhone app shows its own share sheet
+    window.webkit.messageHandlers.backup.postMessage({ name: file.name, text: await file.text() });
+    return;
+  }
+  // Phones get the share sheet, so the backup can go to Files, email or AirDrop.
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (error) { if (error.name === "AbortError") return; }
+  }
+  const link = el("a");
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const loaded = cleanData(JSON.parse(await file.text()));
+    if (data.entries.length && !confirm(`Replace your ${data.entries.length} saved entries with ${loaded.entries.length} from this backup?`)) return;
+    data = loaded; muscle = "";
+    const saved = save();
+    resetForm(); render();
+    $("message").textContent = saved ? "Backup loaded." : "Backup loaded, but your browser blocked saving it.";
+  } catch {
+    $("message").textContent = "That file isn't a Gym Tracker backup.";
+  }
+};
+
+// ---------- Start ----------
+try { data = cleanData(JSON.parse(localStorage.getItem(KEY))); } catch { /* nothing saved yet */ }
+buildBody();
+resetForm();
+render();
+</script>
+</body>
+</html>
