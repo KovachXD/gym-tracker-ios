@@ -18,9 +18,17 @@
     --blue: #3f83d8;
     --yellow: #f2c230;
     --green: #45a567;
-    --body: #1d2125;
-    --muscle: #4b545e;
+    --body: #2b3138;
+    --muscle: #7f8a96;
+    --shell: #65707b;   /* mannequin head, hands and feet */
+    --accent: #f2c230;  /* buttons, chart and the selected muscle */
+    --recent: #45a567;  /* muscles trained in the last 7 days */
   }
+  /* Color themes. "Gold" is the default above. */
+  [data-theme=red]    { --accent: #f0605a; --recent: #4a9fd8; }
+  [data-theme=blue]   { --accent: #56a8f5; --recent: #45a567; }
+  [data-theme=green]  { --accent: #4fcf83; --recent: #d9a13b; }
+  [data-theme=purple] { --accent: #b58cf5; --recent: #38ab9c; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html { color-scheme: dark; }
@@ -60,9 +68,9 @@
     background: transparent; border: 1px solid var(--line); border-radius: 6px;
   }
   button:hover { border-color: var(--muted); }
-  :focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
-  .primary { background: var(--yellow); border-color: var(--yellow); color: #17191c; font-weight: 600; }
-  .primary:hover { background: #ffd34d; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .primary { background: var(--accent); border-color: var(--accent); color: #17191c; font-weight: 600; }
+  .primary:hover { border-color: var(--accent); filter: brightness(1.12); }
   .small { padding: 4px 10px; font-size: 14px; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
@@ -87,19 +95,21 @@
   .record strong, .entry strong { overflow-wrap: anywhere; }
   .big { font: 600 25px/1.1 Bahnschrift, "Arial Narrow", sans-serif; white-space: nowrap; }
   .entry { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
-  .badge { background: var(--yellow); color: #17191c; font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 4px; margin-left: 6px; white-space: nowrap; }
+  .badge { background: var(--accent); color: #17191c; font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 4px; margin-left: 6px; white-space: nowrap; }
 
   .trainer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   .bodies { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
   .bodies svg { width: 100%; height: auto; display: block; }
-  .skin { fill: var(--body); }
-  .muscle { fill: var(--muscle); stroke: var(--panel); stroke-width: 1.2; cursor: pointer; outline: none; }
-  .muscle.recent { fill: var(--green); }
-  .muscle:hover { fill: #87929e; }
-  .muscle.recent:hover { fill: #63c486; }
-  .muscle.on, .muscle.on:hover { fill: var(--yellow); }
+  .skin { fill: url(#shade-body); }
+  .shell { fill: url(#shade-shell); }
+  .muscle { fill: url(#shade-muscle); stroke: var(--body); stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; outline: none; }
+  .muscle.recent { fill: url(#shade-recent); }
+  .muscle.on { fill: url(#shade-accent); }
+  .muscle:hover { filter: brightness(1.18); }
   .muscle:focus-visible { stroke: var(--text); stroke-width: 2; }
-  .detail { fill: none; stroke: var(--panel); stroke-width: 1.2; pointer-events: none; }
+  .joint { fill: url(#shade-joint); stroke: var(--panel); stroke-width: 1.4; pointer-events: none; }
+  .detail { fill: none; stroke: var(--panel); stroke-width: 1.2; opacity: .7; pointer-events: none; }
+  .stand { fill: var(--line); }
   .key { justify-content: center; margin-top: 10px; }
   .key span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; background: var(--c); }
   #muscleInfo { margin: -8px 0 14px; }
@@ -107,7 +117,7 @@
   textarea { resize: vertical; min-height: 74px; }
   #chart svg { width: 100%; height: auto; display: block; margin-top: 12px; }
   #chart text { fill: var(--muted); font-size: 13px; }
-  #message { min-height: 24px; margin: 12px 0 0; color: var(--yellow); }
+  #message { min-height: 24px; margin: 12px 0 0; color: var(--accent); }
 
   /* Bigger touch targets on phones */
   @media (pointer: coarse) {
@@ -133,6 +143,12 @@
     <label class="row">Units
       <select id="unit" style="width:auto;margin:0"><option value="lb">lb</option><option value="kg">kg</option></select>
     </label>
+    <label class="row">Color
+      <select id="theme" style="width:auto;margin:0">
+        <option value="gold">Gold</option><option value="red">Red</option><option value="blue">Blue</option>
+        <option value="green">Green</option><option value="purple">Purple</option>
+      </select>
+    </label>
     <button class="small" id="exportBtn">Download backup</button>
     <button class="small" id="importBtn">Load backup</button>
     <input type="file" id="importFile" accept=".json" hidden>
@@ -144,12 +160,12 @@
     <div>
       <h2>Tap a muscle</h2>
       <div class="bodies">
-        <div><svg id="front" viewBox="-98 -2 196 422" role="group" aria-label="Front of body"></svg>Front</div>
-        <div><svg id="back" viewBox="-98 -2 196 422" role="group" aria-label="Back of body"></svg>Back</div>
+        <div><svg id="front" viewBox="-98 -2 196 430" role="group" aria-label="Front of body"></svg>Front</div>
+        <div><svg id="back" viewBox="-98 -2 196 430" role="group" aria-label="Back of body"></svg>Back</div>
       </div>
       <p class="hint row key">
-        <span style="--c:var(--yellow)">Selected</span>
-        <span style="--c:var(--green)">Trained in the last 7 days</span>
+        <span style="--c:var(--accent)">Selected</span>
+        <span style="--c:var(--recent)">Trained in the last 7 days</span>
       </p>
     </div>
     <div>
@@ -227,7 +243,8 @@ const MUSCLES = {
 };
 const COMMON = Object.values(MUSCLES).flatMap(m => m.slice(1));
 
-let data = { unit: "lb", entries: [], notes: {} };
+const THEMES = ["gold", "red", "blue", "green", "purple"];
+let data = { unit: "lb", theme: "gold", entries: [], notes: {} };
 let editingId = null;
 let muscle = ""; // the muscle selected on the body
 
@@ -244,6 +261,7 @@ function cleanData(raw) {
   for (const m in MUSCLES) if (raw.notes && typeof raw.notes[m] === "string") notes[m] = raw.notes[m];
   return {
     unit: raw.unit === "kg" ? "kg" : "lb", notes,
+    theme: THEMES.includes(raw.theme) ? raw.theme : "gold",
     entries: raw.entries.filter(validEntry).map(e => ({
       id: String(e.id || newId()), date: e.date, exercise: e.exercise.trim(), manual: !!e.manual,
       muscle: Object.hasOwn(MUSCLES, e.muscle) ? e.muscle : "",
@@ -301,7 +319,7 @@ function findRecords() {
 
 // ---------- Body diagram ----------
 // Each path is the right half of a muscle; the left half is mirrored.
-const HEAD = "M0,0 C11,0 17,8 17,20 C17,29 16,35 13,41 C9,46 5,48 0,48Z";
+const HEAD_SHAPE = "M0,0 C11,0 18,8 18,21 C18,31 14,41 9,46 C6,49 3,50 0,50 C-3,50 -6,49 -9,46 C-14,41 -18,31 -18,21 C-18,8 -11,0 0,0Z";
 const SKIN = "M0,40 L12,40 L13,53 C20,61 34,64 46,67 C62,70 72,80 73,96 C78,110 81,126 80,140 C86,154 90,172 90,190 C95,198 96,212 91,221 C86,227 80,223 79,214 C78,206 77,200 77,194 C70,180 64,166 61,150 C57,138 55,126 53,116 C51,132 45,148 41,160 C39,172 41,182 43,192 C49,214 49,240 45,264 C42,278 41,288 42,298 C47,316 45,340 37,364 C35,378 34,388 35,398 C40,405 44,411 42,416 L18,416 C17,406 18,396 17,386 C13,364 10,342 12,320 C13,306 13,294 11,280 C8,256 5,232 2,213 L0,211Z";
 const FOREARM = "M62,152 C68,155 75,152 79,145 C86,158 89,174 89,189 L79,192 C73,178 66,166 62,152Z";
 const UPPER_ARM = "M55,108 C60,115 67,115 73,106 C78,118 80,130 78,141 C75,150 66,151 62,145 C58,134 56,121 55,108Z";
@@ -330,11 +348,16 @@ const BODY = {
     calves: "M14,296 C21,290 34,290 40,296 C45,315 42,336 35,350 C28,355 20,353 16,346 C11,328 11,310 14,296Z"
   }
 };
-// Lines drawn on top of the muscles, on both sides.
+const HAND = "M79,198 C82,196 87,196 89,197 C94,204 94,213 90,219 C86,225 82,221 81,214 C80,208 79,203 79,198Z";
+const FOOT = "M19,391 L34,391 C37,400 43,408 41,416 L19,416 C18,407 18,400 19,391Z";
+// Mannequin parts drawn on top: ball joints as [x, y, radius], and seam lines.
+const JOINTS = [[70, 149, 7.5], [84, 194, 6], [26, 293, 10], [27, 385, 7]];
 const DETAILS = {
-  front: ["M0,145 H18", "M0,163 H18", "M0,180 H14", "M25,287 C28,265 31,240 33,212", "M48,122 L38,129", "M46,133 L35,140", "M42,144 L32,151"],
-  back: ["M23,286 C25,267 26,251 25,235", "M28,353 C30,331 29,312 28,292", "M68,113 C67,124 68,134 71,143"]
+  front: ["M0,25 C6,26 12,25 17,22", "M0,2 V47", "M0,121 V204", "M0,150 C6,152 12,152 19,150", "M0,178 C5,180 10,180 15,178"],
+  back: ["M0,2 V47"]
 };
+// Soft shading that makes each part look rounded: lighter in the middle, darker at the edge.
+const SHADES = { body: "--body", shell: "--shell", muscle: "--muscle", recent: "--recent", accent: "--accent", joint: "--muscle" };
 function svg(tag, attrs, text) {
   const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const a in attrs) n.setAttribute(a, attrs[a]);
@@ -347,9 +370,22 @@ function halves(d, cls) {
   return g;
 }
 function buildBody() {
+  const defs = svg("defs", {});
+  for (const name in SHADES) {
+    const g = svg("radialGradient", { id: `shade-${name}`, cx: .45, cy: .35, r: .8 }), color = `var(${SHADES[name]})`;
+    for (const [offset, mix] of [[0, "white 24%"], [.45, "white 4%"], [1, "black 38%"]]) {
+      const stop = svg("stop", { offset });
+      stop.style.stopColor = color;
+      stop.style.stopColor = `color-mix(in srgb, ${color}, ${mix})`;
+      g.append(stop);
+    }
+    defs.append(g);
+  }
+  $("front").append(defs);
   for (const side in BODY) {
     const root = $(side);
-    root.append(halves(HEAD, "skin"), halves(SKIN, "skin"));
+    root.append(svg("ellipse", { cx: 0, cy: 418, rx: 60, ry: 7, class: "stand" }), halves(SKIN, "skin"),
+      svg("path", { d: HEAD_SHAPE, class: "shell" }), halves(HAND, "shell"), halves(FOOT, "shell"));
     for (const m in BODY[side]) {
       const g = halves(BODY[side][m], "muscle");
       for (const [a, v] of [["data-m", m], ["role", "button"], ["tabindex", 0], ["aria-label", MUSCLES[m][0]]]) g.setAttribute(a, v);
@@ -358,6 +394,8 @@ function buildBody() {
       g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickMuscle(m); } };
       root.append(g);
     }
+    for (const [x, y, radius] of JOINTS)
+      for (const cx of [x, -x]) root.append(svg("circle", { cx, cy: y, r: radius, class: "joint" }));
     for (const d of DETAILS[side]) root.append(halves(d, "detail"));
   }
   $("muscle").append(new Option("Not set", ""), ...Object.keys(MUSCLES).map(m => new Option(MUSCLES[m][0], m)));
@@ -548,6 +586,7 @@ function drawBar() {
 // ---------- Page sections ----------
 function render(chartName) {
   $("unit").value = data.unit;
+  $("theme").value = document.documentElement.dataset.theme = data.theme;
   showMuscle();
   const { best, prIds } = findRecords();
   const records = [...best.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -620,9 +659,9 @@ function drawChart() {
     root.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)" }),
       svg("text", { x: L - 10, y: y(v) + 4, "text-anchor": "end" }, Math.round(v * 10) / 10));
   }
-  root.append(svg("polyline", { points: points.map(p => `${x(p.t)},${y(p.v)}`).join(" "), fill: "none", stroke: "var(--yellow)", "stroke-width": 3, "stroke-linejoin": "round" }));
+  root.append(svg("polyline", { points: points.map(p => `${x(p.t)},${y(p.v)}`).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 3, "stroke-linejoin": "round" }));
   for (const p of points) {
-    const dot = svg("circle", { cx: x(p.t), cy: y(p.v), r: 6, fill: "var(--yellow)", stroke: "var(--panel)", "stroke-width": 2 });
+    const dot = svg("circle", { cx: x(p.t), cy: y(p.v), r: 6, fill: "var(--accent)", stroke: "var(--panel)", "stroke-width": 2 });
     dot.append(svg("title", {}, `${dateText(p.date)}: ${setText(p.s)}`));
     root.append(dot);
   }
@@ -633,12 +672,16 @@ function drawChart() {
 $("chartExercise").onchange = drawChart;
 addEventListener("resize", drawChart);
 
-// ---------- Units and backups ----------
+// ---------- Settings and backups ----------
 $("unit").onchange = () => {
   const typed = [...document.querySelectorAll(".weight")].map(i => i.value === "" ? null : toKg(Number(i.value)));
   data.unit = $("unit").value;
   document.querySelectorAll(".weight").forEach((input, i) => { if (typed[i] !== null) input.value = shown(typed[i]); });
   save(); labelSets(); render();
+};
+$("theme").onchange = () => {
+  document.documentElement.dataset.theme = data.theme = $("theme").value;
+  if (!save()) $("message").textContent = "Your browser blocked saving that change.";
 };
 $("exportBtn").onclick = async () => {
   const file = new File([JSON.stringify(data, null, 2)], `gym-backup-${today()}.json`, { type: "application/json" });
