@@ -395,6 +395,12 @@ function showMuscle() {
     : last ? `Last trained ${dateText(last.date)}: ${last.exercise}, ${setText(bestSet(last.sets))}` : "No workouts logged for this muscle yet.";
 
   const names = muscle ? [...new Map([...MUSCLES[muscle].slice(1), ...mine.map(e => e.exercise)].map(n => [nameKey(n), n])).values()] : [];
+  // The exercise box suggests only this muscle's exercises, or everything if no muscle is picked.
+  const all = [...new Map([...COMMON, ...data.entries.map(e => e.exercise)].map(n => [nameKey(n), n])).values()];
+  $("exerciseList").replaceChildren(...(muscle ? names : all).map(n => {
+    const option = el("option"); option.value = n; return option;
+  }));
+  $("exercise").placeholder = names[0] || "Bench press";
   $("quick").hidden = !names.length;
   $("quick").style.display = names.length ? "" : "none";
   $("quick").replaceChildren(...names.map(n => {
@@ -545,10 +551,6 @@ function render(chartName) {
   showMuscle();
   const { best, prIds } = findRecords();
   const records = [...best.values()].sort((a, b) => a.name.localeCompare(b.name));
-
-  $("exerciseList").replaceChildren(...[...new Map([...COMMON, ...records.map(r => r.name)].map(n => [nameKey(n), n])).values()].map(n => {
-    const option = el("option"); option.value = n; return option;
-  }));
 
   $("records").replaceChildren(...records.map(r => {
     const li = el("li", undefined, "record"), info = el("div");
