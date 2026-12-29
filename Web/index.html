@@ -96,6 +96,19 @@
   .record strong, .entry strong { overflow-wrap: anywhere; }
   .big { font: 600 25px/1.1 Bahnschrift, "Arial Narrow", sans-serif; white-space: nowrap; }
   .entry { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+  .day { background: var(--field); border: 1px solid var(--line); border-radius: 8px; }
+  .day + .day { margin-top: 10px; }
+  .day summary { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; list-style: none; border-radius: 8px; }
+  .day summary::-webkit-details-marker { display: none; }
+  .day summary:hover { background: var(--panel); }
+  .day summary svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linejoin: round; }
+  .day[open] summary svg { fill: var(--accent); fill-opacity: .25; }
+  .day summary div { flex: 1; min-width: 0; }
+  .day summary .hint { overflow-wrap: anywhere; }
+  .day summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+  .day[open] summary::after { transform: rotate(45deg); }
+  .day ul { padding: 0 14px; }
+  .day li:first-child { border-top: 1px solid var(--line); padding-top: 13px; }
   .badge { background: var(--accent); color: #17191c; font-size: 13px; font-weight: 600; padding: 1px 7px; border-radius: 4px; margin-left: 6px; white-space: nowrap; }
 
   .trainer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -210,7 +223,7 @@
 
   <section class="wide">
     <h2>History</h2>
-    <ul id="history"></ul>
+    <div id="history"></div>
   </section>
 </main>
 
@@ -245,6 +258,7 @@ const COMMON = Object.values(MUSCLES).flatMap(m => m.slice(1));
 const THEMES = ["gold", "red", "blue", "green", "purple"];
 let data = { unit: "lb", theme: "gold", entries: [], notes: {} };
 let editingId = null;
+const openDays = new Map(); // day folders you've opened or closed
 let muscle = ""; // the muscle selected on the body
 
 const $ = id => document.getElementById(id);
@@ -280,6 +294,10 @@ const toKg = n => data.unit === "lb" ? n * LB : n;
 const shown = kg => Math.round((data.unit === "lb" ? kg / LB : kg) * 100) / 100;
 const setText = s => s.kg > 0 ? `${shown(s.kg)} ${data.unit} × ${s.reps}` : `${s.reps} reps`;
 const dateText = d => new Date(d + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+function dayText(d) {
+  const day = new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+  return d === today() ? `Today, ${day}` : day;
+}
 function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -539,6 +557,7 @@ $("form").onsubmit = event => {
   if (editingId) data.entries = data.entries.map(e => e.id === editingId ? entry : e);
   else data.entries.push(entry);
 
+  openDays.set(entry.date, true); // show what was just saved
   const saved = save();
   const isPr = findRecords().prIds.has(entry.id);
   resetForm();
@@ -603,13 +622,13 @@ function render(chartName) {
   if (!records.length) $("records").append(el("li", "Your best set for each exercise shows up here. Log one, or add an old record with the checkbox.", "hint"));
 
   const list = inOrder().reverse();
-  $("history").replaceChildren(...list.map(e => {
+  const historyItem = e => {
     const li = el("li", undefined, "entry"), info = el("div"), buttons = el("div", undefined, "row");
     const title = el("div");
     title.append(el("strong", e.exercise));
     if (e.manual) title.append(" (old record)");
     else if (prIds.has(e.id)) title.append(el("span", "New PR", "badge"));
-    info.append(title, el("div", e.sets.map(setText).join(", ")), el("p", dateText(e.date) + (muscleOf(e) ? `, ${MUSCLES[muscleOf(e)][0]}` : ""), "hint"));
+    info.append(title, el("div", e.sets.map(setText).join(", ")), el("p", muscleOf(e) ? MUSCLES[muscleOf(e)][0] : "", "hint"));
     const edit = el("button", "Edit", "small"), del = el("button", "Delete", "small");
     edit.onclick = () => startEdit(e);
     del.onclick = () => {
@@ -622,8 +641,27 @@ function render(chartName) {
     buttons.append(edit, del);
     li.append(info, buttons);
     return li;
+  };
+  // One folder per day, newest first. Only the newest starts open, and each stays how you left it.
+  const days = new Map();
+  for (const e of list) days.set(e.date, [e, ...(days.get(e.date) || [])]);
+  $("history").replaceChildren(...[...days].map(([date, entries], i) => {
+    const folder = el("details", undefined, "day"), top = el("summary"), info = el("div"), items = el("ul");
+    const icon = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" });
+    icon.append(svg("path", { d: "M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2.2 2.5h8.2A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.500z" }));
+    const muscles = [...new Set(entries.map(muscleOf).filter(Boolean))].map(m => MUSCLES[m][0]);
+    const count = `${entries.length} ${entries.length === 1 ? "exercise" : "exercises"}`;
+    info.append(el("strong", dayText(date)), el("p", [count, ...muscles].join(", "), "hint"));
+    top.append(icon, info);
+    const prs = entries.filter(e => !e.manual && prIds.has(e.id)).length;
+    if (prs) top.append(el("span", prs === 1 ? "New PR" : `${prs} PRs`, "badge"));
+    folder.open = openDays.has(date) ? openDays.get(date) : i === 0;
+    top.onclick = () => openDays.set(date, !folder.open);
+    items.append(...entries.map(historyItem));
+    folder.append(top, items);
+    return folder;
   }));
-  if (!list.length) $("history").append(el("li", "No workouts yet.", "hint"));
+  if (!list.length) $("history").append(el("p", "No workouts yet.", "hint"));
 
   const wanted = nameKey(chartName || $("chartExercise").value || (list[0] ? list[0].exercise : ""));
   $("chartExercise").replaceChildren(...records.map(r => {
